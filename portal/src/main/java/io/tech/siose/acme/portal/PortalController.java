@@ -15,7 +15,8 @@ class PortalController {
     @GetMapping("/")
     String index(@AuthenticationPrincipal OidcUser user, Authentication authentication, Model model) {
         model.addAttribute("authenticated", user != null);
-        model.addAttribute("isAdmin", isAdmin(authentication));
+        model.addAttribute("isAdmin", hasRole(authentication, "ROLE_portal:admin"));
+        model.addAttribute("canReadOrders", hasRole(authentication, "ROLE_orders:read"));
         if (user != null) {
             model.addAttribute("username", displayUsername(user));
         }
@@ -36,17 +37,18 @@ class PortalController {
         model.addAttribute("subject", user.getSubject());
         model.addAttribute("issuer", user.getIssuer() != null ? user.getIssuer().toString() : "");
         model.addAttribute("roles", roles);
-        model.addAttribute("isAdmin", isAdmin(authentication));
+        model.addAttribute("isAdmin", hasRole(authentication, "ROLE_portal:admin"));
+        model.addAttribute("canReadOrders", hasRole(authentication, "ROLE_orders:read"));
         return "me";
     }
 
-    private static boolean isAdmin(Authentication authentication) {
+    private static boolean hasRole(Authentication authentication, String authority) {
         if (authentication == null) {
             return false;
         }
         return authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
-                .anyMatch("ROLE_portal:admin"::equals);
+                .anyMatch(authority::equals);
     }
 
     private static String displayUsername(OidcUser user) {

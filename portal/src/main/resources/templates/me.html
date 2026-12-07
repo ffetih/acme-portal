@@ -34,6 +34,7 @@
 
     <div class="actions">
       <a class="btn btn-secondary" th:href="@{/}">Home</a>
+      <a th:if="${canReadOrders}" class="btn btn-secondary" th:href="@{/orders}">Orders</a>
       <a th:if="${isAdmin}" class="btn btn-secondary" th:href="@{/admin/users}">Manage users</a>
       <form th:action="@{/logout}" method="post">
         <button type="submit" class="btn btn-primary">Sign out</button>

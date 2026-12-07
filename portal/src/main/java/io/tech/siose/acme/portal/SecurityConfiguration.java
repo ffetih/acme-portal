@@ -36,6 +36,8 @@ class SecurityConfiguration {
                         .permitAll()
                         .requestMatchers("/admin/**")
                         .hasRole("portal:admin")
+                        .requestMatchers("/orders/**")
+                        .hasRole("orders:read")
                         .anyRequest()
                         .authenticated())
                 .oauth2Login(
