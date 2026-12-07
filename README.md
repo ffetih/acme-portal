@@ -32,7 +32,7 @@ Demo B2B tenant consumer application built against [`identity-provider`](https:/
 3. Open `http://localhost:8081`:
    - Click **Sign in** → you land on `identity-provider`'s unbranded **Acme Corp** login page.
    - Sign in as `alice` (`TempAlicePass1!`) → complete the forced password change → view `/me` to see your identity claims and `orders:read` role (mapped from the validated access token).
-   - Click **Sign out** to test RP-initiated OIDC logout.
+   - Click **Sign out** → RP-initiated OIDC logout ends the session and returns cleanly to `http://localhost:8081/` (backed by `postLogoutRedirectUris`, added to `identity-provider` in [#96](https://github.com/ffetih/identity-provider/pull/96) after PR 1 surfaced the missing field).
 
 ## Formatting & Tests
 
