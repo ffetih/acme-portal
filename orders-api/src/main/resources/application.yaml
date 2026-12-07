@@ -1,0 +1,10 @@
+server:
+  port: 8082
+
+acme:
+  issuer-uri: ${ACME_ISSUER_URI:http://localhost:8180/realms/acme}
+  allowed-clients: ${ACME_ORDERS_ALLOWED_CLIENTS:acme-portal}
+
+spring:
+  application:
+    name: acme-orders-api

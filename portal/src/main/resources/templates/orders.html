@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders — Acme Corp Portal</title>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+  <main class="card card-wide">
+    <div class="header-row">
+      <div>
+        <h1>Orders</h1>
+        <p class="subtitle">
+          Fetched from <code>acme-orders-api</code> (:8082) using your access token
+          (validated with <code>iss</code> + <code>azp=acme-portal</code> + <code>orders:read</code>).
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-secondary" th:href="@{/}">Home</a>
+        <a class="btn btn-secondary" th:href="@{/me}">Who am I</a>
+      </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <p th:if="${requestedBy}" class="muted">
+      Authenticated at <code>orders-api</code> as <strong th:text="${requestedBy}">alice</strong>
+      (<code>azp=<span th:text="${authorizedParty}">acme-portal</span></code>).
+    </p>
+
+    <section class="section" th:if="${!#lists.isEmpty(orders)}">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="order : ${orders}">
+            <td><code th:text="${order.id}">ORD-1001</code></td>
+            <td th:text="${order.customer}">Globex Industrial</td>
+            <td th:text="${order.total}">$4,250.00</td>
+            <td><span class="badge" th:text="${order.status}">PAID</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

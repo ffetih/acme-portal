@@ -4,6 +4,7 @@ server:
 acme:
   issuer-uri: ${ACME_ISSUER_URI:http://localhost:8180/realms/acme}
   tenant-api-base-url: ${IDENTITY_PROVIDER_URL:http://localhost:8080}/v1/tenants/${ACME_TENANT_ID:acme}
+  orders-api-base-url: ${ACME_ORDERS_API_URL:http://localhost:8082}
 
 spring:
   application:

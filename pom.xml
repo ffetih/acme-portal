@@ -12,6 +12,7 @@
 
     <modules>
         <module>portal</module>
+        <module>orders-api</module>
     </modules>
 
     <properties>
