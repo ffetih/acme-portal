@@ -34,6 +34,8 @@ class SecurityConfiguration {
             throws Exception {
         return http.authorizeHttpRequests(auth -> auth.requestMatchers("/", "/css/**", "/error", "/actuator/health")
                         .permitAll()
+                        .requestMatchers("/admin/**")
+                        .hasRole("portal:admin")
                         .anyRequest()
                         .authenticated())
                 .oauth2Login(

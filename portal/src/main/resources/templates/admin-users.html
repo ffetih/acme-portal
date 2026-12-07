@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage users — Acme Corp Portal</title>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+  <main class="card card-wide">
+    <div class="header-row">
+      <div>
+        <h1>Manage users</h1>
+        <p class="subtitle">Provision users and roles via the <code>identity-provider</code> Tenant API.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-secondary" th:href="@{/}">Home</a>
+        <a class="btn btn-secondary" th:href="@{/me}">Who am I</a>
+      </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <section class="section">
+      <h2>Users</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>Assign role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="entry : ${users}">
+            <td th:text="${entry.user.username}">alice</td>
+            <td th:text="${#strings.isEmpty(entry.user.email) ? '—' : entry.user.email}">alice@acme.example</td>
+            <td>
+              <span th:if="${#lists.isEmpty(entry.assignedRoles)}" class="muted">None</span>
+              <div class="role-list" th:if="${!#lists.isEmpty(entry.assignedRoles)}">
+                <span class="badge-group" th:each="role : ${entry.assignedRoles}">
+                  <span class="badge" th:text="${role}">orders:read</span>
+                  <form th:action="@{/admin/users/{id}/roles/{role}/remove(id=${entry.user.id},role=${role})}" method="post" class="inline-form">
+                    <button type="submit" class="btn-icon" title="Remove role">×</button>
+                  </form>
+                </span>
+              </div>
+            </td>
+            <td>
+              <form th:action="@{/admin/users/{id}/roles(id=${entry.user.id})}" method="post" class="inline-form">
+                <select name="roleName" class="select">
+                  <option th:each="r : ${roles}" th:value="${r.name}" th:text="${r.name}">orders:read</option>
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Assign</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>Create user</h2>
+      <form th:action="@{/admin/users}" method="post" class="form-grid">
+        <label>
+          Username
+          <input type="text" name="username" required placeholder="bob">
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required placeholder="bob@acme.example">
+        </label>
+        <label>
+          First name
+          <input type="text" name="firstName" placeholder="Bob">
+        </label>
+        <label>
+          Last name
+          <input type="text" name="lastName" placeholder="Jones">
+        </label>
+        <label class="full-width">
+          Temporary password (forced change on first sign-in)
+          <input type="password" name="temporaryPassword" required minlength="8">
+        </label>
+        <div class="full-width">
+          <button type="submit" class="btn btn-primary">Create user</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -13,8 +13,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 class PortalController {
 
     @GetMapping("/")
-    String index(@AuthenticationPrincipal OidcUser user, Model model) {
+    String index(@AuthenticationPrincipal OidcUser user, Authentication authentication, Model model) {
         model.addAttribute("authenticated", user != null);
+        model.addAttribute("isAdmin", isAdmin(authentication));
         if (user != null) {
             model.addAttribute("username", displayUsername(user));
         }
@@ -35,7 +36,17 @@ class PortalController {
         model.addAttribute("subject", user.getSubject());
         model.addAttribute("issuer", user.getIssuer() != null ? user.getIssuer().toString() : "");
         model.addAttribute("roles", roles);
+        model.addAttribute("isAdmin", isAdmin(authentication));
         return "me";
+    }
+
+    private static boolean isAdmin(Authentication authentication) {
+        if (authentication == null) {
+            return false;
+        }
+        return authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_portal:admin"::equals);
     }
 
     private static String displayUsername(OidcUser user) {

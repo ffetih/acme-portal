@@ -19,6 +19,7 @@
       <p>Signed in as <strong th:text="${username}">alice</strong>.</p>
       <div class="actions">
         <a class="btn btn-primary" th:href="@{/me}">Who am I</a>
+        <a th:if="${isAdmin}" class="btn btn-secondary" th:href="@{/admin/users}">Manage users</a>
         <form th:action="@{/logout}" method="post">
           <button type="submit" class="btn btn-secondary">Sign out</button>
         </form>
