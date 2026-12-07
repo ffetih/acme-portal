@@ -7,6 +7,7 @@ import org.springframework.security.oauth2.client.AuthorizedClientServiceOAuth2A
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientProviderBuilder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.web.client.OAuth2ClientHttpRequestInterceptor;
 import org.springframework.web.client.RestClient;
@@ -29,6 +30,7 @@ class TenantApiClientConfiguration {
 
         RestClient restClient = RestClient.builder()
                 .baseUrl(tenantApiBaseUrl)
+                .requestFactory(Http11RestClients.requestFactory())
                 .requestInterceptor(oauth2Interceptor)
                 .build();
         return new TenantApiClient(restClient);
@@ -37,11 +39,15 @@ class TenantApiClientConfiguration {
     private static OAuth2AuthorizedClientManager serviceAuthorizedClientManager(
             ClientRegistrationRepository clientRegistrationRepository,
             OAuth2AuthorizedClientService authorizedClientService) {
+        RestClientClientCredentialsTokenResponseClient tokenResponseClient =
+                new RestClientClientCredentialsTokenResponseClient();
+        tokenResponseClient.setRestClient(Http11RestClients.oauth2TokenRestClient());
+
         AuthorizedClientServiceOAuth2AuthorizedClientManager manager =
                 new AuthorizedClientServiceOAuth2AuthorizedClientManager(
                         clientRegistrationRepository, authorizedClientService);
         manager.setAuthorizedClientProvider(OAuth2AuthorizedClientProviderBuilder.builder()
-                .clientCredentials()
+                .clientCredentials(cc -> cc.accessTokenResponseClient(tokenResponseClient))
                 .build());
         return manager;
     }
