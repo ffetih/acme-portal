@@ -1,0 +1,25 @@
+server:
+  port: 8081
+
+acme:
+  issuer-uri: ${ACME_ISSUER_URI:http://localhost:8180/realms/acme}
+
+spring:
+  application:
+    name: acme-portal
+  security:
+    oauth2:
+      client:
+        registration:
+          acme:
+            client-id: ${ACME_PORTAL_CLIENT_ID:acme-portal}
+            client-secret: ${ACME_PORTAL_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            scope:
+              - openid
+              - profile
+              - email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          acme:
+            issuer-uri: ${acme.issuer-uri}
