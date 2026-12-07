@@ -47,6 +47,7 @@ CLIENT_STATUS=$(curl -sS -o "${CLIENT_RESP}" -w '%{http_code}' \
     postLogoutRedirectUris: [$logoutUri]
   }')")
 
+ROTATED="false"
 if [[ "${CLIENT_STATUS}" == "201" ]]; then
   PORTAL_SECRET=$(jq -r '.clientSecret' "${CLIENT_RESP}")
 elif [[ "${CLIENT_STATUS}" == "409" ]]; then
@@ -62,17 +63,25 @@ elif [[ "${CLIENT_STATUS}" == "409" ]]; then
     }')"
   PORTAL_SECRET=$(curl -fsS -X POST "${TENANT_API}/clients/acme-portal/credentials/rotate" \
     -H "Authorization: Bearer ${MGMT_TOKEN}" | jq -r '.clientSecret')
+  ROTATED="true"
 else
   echo "Unexpected HTTP ${CLIENT_STATUS} creating client 'acme-portal':" >&2
   cat "${CLIENT_RESP}" >&2
   exit 1
 fi
 
+if [[ -z "${PORTAL_SECRET}" || "${PORTAL_SECRET}" == "null" ]]; then
+  echo "Failed to obtain clientSecret for 'acme-portal'" >&2
+  exit 1
+fi
+
 umask 077
 cat > "${ENV_FILE}" <<EOF
+IDENTITY_PROVIDER_URL=${IDENTITY_PROVIDER_URL}
 ACME_ISSUER_URI=${ACME_ISSUER_URI}
 ACME_PORTAL_CLIENT_ID=acme-portal
 ACME_PORTAL_CLIENT_SECRET=${PORTAL_SECRET}
+ACME_MANAGEMENT_SECRET=${ACME_MANAGEMENT_SECRET}
 EOF
 
 ensure_role() {
@@ -116,9 +125,12 @@ ensure_user() {
   if [[ "${status}" == "201" ]]; then
     jq -r '.id' "${CLIENT_RESP}"
   elif [[ "${status}" == "409" ]]; then
-    curl -fsS "${TENANT_API}/users?search=${username}" \
+    local id
+    id=$(curl -fsS "${TENANT_API}/users?search=${username}" \
       -H "Authorization: Bearer ${MGMT_TOKEN}" \
-      | jq -r --arg u "${username}" '.users[] | select(.username == $u) | .id' | head -n 1
+      | jq -r --arg u "${username}" '.users[] | select(.username == $u) | .id' | head -n 1)
+    [[ -n "${id}" ]] || { echo "User '${username}' exists (409) but could not be found by username (email taken?)" >&2; exit 1; }
+    echo "${id}"
   else
     echo "Unexpected HTTP ${status} creating user '${username}':" >&2
     cat "${CLIENT_RESP}" >&2
@@ -142,4 +154,7 @@ assign_role "${ADMIN_ID}" "orders:read"
 assign_role "${ADMIN_ID}" "portal:admin"
 
 echo "Done. Wrote portal configuration to ${ENV_FILE} (secrets not printed)."
+if [[ "${ROTATED}" == "true" ]]; then
+  echo "NOTE: client secret was rotated — restart the portal to pick up the new ${ENV_FILE}."
+fi
 echo "Demo users (forced password change on first login): alice / admin"

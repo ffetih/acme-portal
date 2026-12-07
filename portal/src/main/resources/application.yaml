@@ -3,6 +3,7 @@ server:
 
 acme:
   issuer-uri: ${ACME_ISSUER_URI:http://localhost:8180/realms/acme}
+  tenant-api-base-url: ${IDENTITY_PROVIDER_URL:http://localhost:8080}/v1/tenants/${ACME_TENANT_ID:acme}
 
 spring:
   application:
@@ -20,6 +21,11 @@ spring:
               - profile
               - email
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+          acme-management:
+            provider: acme
+            client-id: tenant-management
+            client-secret: ${ACME_MANAGEMENT_SECRET}
+            authorization-grant-type: client_credentials
         provider:
           acme:
             issuer-uri: ${acme.issuer-uri}
