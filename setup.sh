@@ -32,21 +32,34 @@ echo "2/4 Ensuring WEB_CONFIDENTIAL client 'acme-portal'..."
 CLIENT_RESP=$(mktemp)
 trap 'rm -f "${CLIENT_RESP}"' EXIT
 
+REDIRECT_URI="${PORTAL_BASE_URL%/}/login/oauth2/code/acme"
+POST_LOGOUT_URI="${PORTAL_BASE_URL%/}/"
+
 CLIENT_STATUS=$(curl -sS -o "${CLIENT_RESP}" -w '%{http_code}' \
   -X POST "${TENANT_API}/clients" \
   -H "Authorization: Bearer ${MGMT_TOKEN}" \
   -H 'Content-Type: application/json' \
-  -d "$(jq -n --arg uri "${PORTAL_BASE_URL%/}/login/oauth2/code/acme" '{
+  -d "$(jq -n --arg uri "${REDIRECT_URI}" --arg logoutUri "${POST_LOGOUT_URI}" '{
     clientId: "acme-portal",
     displayName: "Acme Portal",
     type: "WEB_CONFIDENTIAL",
-    redirectUris: [$uri]
+    redirectUris: [$uri],
+    postLogoutRedirectUris: [$logoutUri]
   }')")
 
 if [[ "${CLIENT_STATUS}" == "201" ]]; then
   PORTAL_SECRET=$(jq -r '.clientSecret' "${CLIENT_RESP}")
 elif [[ "${CLIENT_STATUS}" == "409" ]]; then
-  echo "    Client 'acme-portal' already exists; rotating secret..."
+  echo "    Client 'acme-portal' already exists; updating URIs and rotating secret..."
+  curl -fsS -o /dev/null -X PUT "${TENANT_API}/clients/acme-portal" \
+    -H "Authorization: Bearer ${MGMT_TOKEN}" \
+    -H 'Content-Type: application/json' \
+    -d "$(jq -n --arg uri "${REDIRECT_URI}" --arg logoutUri "${POST_LOGOUT_URI}" '{
+      displayName: "Acme Portal",
+      enabled: true,
+      redirectUris: [$uri],
+      postLogoutRedirectUris: [$logoutUri]
+    }')"
   PORTAL_SECRET=$(curl -fsS -X POST "${TENANT_API}/clients/acme-portal/credentials/rotate" \
     -H "Authorization: Bearer ${MGMT_TOKEN}" | jq -r '.clientSecret')
 else
@@ -54,6 +67,13 @@ else
   cat "${CLIENT_RESP}" >&2
   exit 1
 fi
+
+umask 077
+cat > "${ENV_FILE}" <<EOF
+ACME_ISSUER_URI=${ACME_ISSUER_URI}
+ACME_PORTAL_CLIENT_ID=acme-portal
+ACME_PORTAL_CLIENT_SECRET=${PORTAL_SECRET}
+EOF
 
 ensure_role() {
   local name="$1"
@@ -98,7 +118,7 @@ ensure_user() {
   elif [[ "${status}" == "409" ]]; then
     curl -fsS "${TENANT_API}/users?search=${username}" \
       -H "Authorization: Bearer ${MGMT_TOKEN}" \
-      | jq -r --arg u "${username}" '.[] | select(.username == $u) | .id' | head -n 1
+      | jq -r --arg u "${username}" '.users[] | select(.username == $u) | .id' | head -n 1
   else
     echo "Unexpected HTTP ${status} creating user '${username}':" >&2
     cat "${CLIENT_RESP}" >&2
@@ -120,13 +140,6 @@ ADMIN_ID=$(ensure_user "admin" "admin@acme.example" "Alex" "Admin" "TempAdminPas
 assign_role "${ALICE_ID}" "orders:read"
 assign_role "${ADMIN_ID}" "orders:read"
 assign_role "${ADMIN_ID}" "portal:admin"
-
-umask 077
-cat > "${ENV_FILE}" <<EOF
-ACME_ISSUER_URI=${ACME_ISSUER_URI}
-ACME_PORTAL_CLIENT_ID=acme-portal
-ACME_PORTAL_CLIENT_SECRET=${PORTAL_SECRET}
-EOF
 
 echo "Done. Wrote portal configuration to ${ENV_FILE} (secrets not printed)."
 echo "Demo users (forced password change on first login): alice / admin"
