@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme Corp Portal</title>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+  <main class="card">
+    <h1>Acme Corp Portal</h1>
+    <p class="subtitle">Demo tenant consumer backed by <code>identity-provider</code>.</p>
+
+    <div th:if="${!authenticated}" class="actions">
+      <a class="btn btn-primary" th:href="@{/oauth2/authorization/acme}">Sign in</a>
+    </div>
+
+    <div th:if="${authenticated}" class="signed-in">
+      <p>Signed in as <strong th:text="${username}">alice</strong>.</p>
+      <div class="actions">
+        <a class="btn btn-primary" th:href="@{/me}">Who am I</a>
+        <form th:action="@{/logout}" method="post">
+          <button type="submit" class="btn btn-secondary">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who am I — Acme Corp Portal</title>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+  <main class="card">
+    <h1>Who am I</h1>
+
+    <dl class="claims">
+      <dt>Username</dt>
+      <dd th:text="${username}">alice</dd>
+
+      <dt>Email</dt>
+      <dd th:text="${#strings.isEmpty(email) ? '—' : email}">alice@acme.example</dd>
+
+      <dt>Subject</dt>
+      <dd><code th:text="${subject}">sub</code></dd>
+
+      <dt>Issuer</dt>
+      <dd><code th:text="${issuer}">http://localhost:8180/realms/acme</code></dd>
+
+      <dt>Tenant roles</dt>
+      <dd>
+        <span th:if="${#lists.isEmpty(roles)}" class="muted">None</span>
+        <ul th:if="${!#lists.isEmpty(roles)}" class="role-list">
+          <li th:each="role : ${roles}" th:text="${role}" class="badge">orders:read</li>
+        </ul>
+      </dd>
+    </dl>
+
+    <div class="actions">
+      <a class="btn btn-secondary" th:href="@{/}">Home</a>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-primary">Sign out</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
