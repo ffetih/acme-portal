@@ -1,0 +1,6 @@
+# Line endings are decided here, not by each machine's git settings: LF in the working tree on
+# every OS, so the shell scripts run in WSL and Linux even from a Windows checkout.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.jar binary
