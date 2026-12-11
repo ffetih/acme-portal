@@ -1,5 +1,6 @@
 server:
-  port: 8081
+  # 8081 is taken by identity-provider's operator door (kubectl port-forward) on the k3d cluster.
+  port: 8083
 
 acme:
   issuer-uri: ${ACME_ISSUER_URI:http://localhost:8180/realms/acme}

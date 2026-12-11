@@ -75,7 +75,7 @@ class AcmeOidcUserServiceTest {
                 .clientId("acme-portal")
                 .clientSecret("test-secret")
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-                .redirectUri("http://localhost:8081/login/oauth2/code/acme")
+                .redirectUri("http://localhost:8083/login/oauth2/code/acme")
                 .authorizationUri("http://localhost:8180/realms/acme/protocol/openid-connect/auth")
                 .tokenUri("http://localhost:8180/realms/acme/protocol/openid-connect/token")
                 .userNameAttributeName("preferred_username")

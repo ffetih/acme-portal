@@ -9,7 +9,7 @@ set -euo pipefail
 IDENTITY_PROVIDER_URL="${IDENTITY_PROVIDER_URL:-http://localhost:8080}"
 ACME_ISSUER_URI="${ACME_ISSUER_URI:-http://localhost:8180/realms/acme}"
 TENANT_ID="${TENANT_ID:-acme}"
-PORTAL_BASE_URL="${PORTAL_BASE_URL:-http://localhost:8081}"
+PORTAL_BASE_URL="${PORTAL_BASE_URL:-http://localhost:8083}"
 ENV_FILE="${ENV_FILE:-.env}"
 
 command -v curl >/dev/null 2>&1 || { echo "curl is required" >&2; exit 1; }
@@ -21,7 +21,7 @@ echo "1/4 Obtaining tenant-management token from ${ACME_ISSUER_URI}..."
 MGMT_TOKEN=$(curl -fsS -X POST "${ACME_ISSUER_URI%/}/protocol/openid-connect/token" \
   -d 'grant_type=client_credentials' \
   -d 'client_id=tenant-management' \
-  -d "client_secret=${ACME_MANAGEMENT_SECRET}" | jq -r '.access_token')
+  --data-urlencode "client_secret=${ACME_MANAGEMENT_SECRET}" | jq -r '.access_token')
 
 if [[ -z "${MGMT_TOKEN}" || "${MGMT_TOKEN}" == "null" ]]; then
   echo "Failed to obtain tenant-management access token" >&2
