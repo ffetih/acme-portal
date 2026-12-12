@@ -1,6 +1,8 @@
 package io.tech.siose.acme.portal;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -70,6 +72,46 @@ class PortalControllerTest {
                 .andExpect(content().string(containsString("alice")))
                 .andExpect(content().string(containsString("alice@acme.example")))
                 .andExpect(content().string(containsString("orders:read")));
+    }
+
+    @Test
+    @DisplayName("/me lists the engine's built-in roles apart from the tenant's roles")
+    void meSeparatesBuiltInRolesFromTenantRoles() throws Exception {
+        String html = mockMvc.perform(get("/me")
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("user-42").claim("preferred_username", "alice"))
+                                .authorities(
+                                        new SimpleGrantedAuthority("OIDC_USER"),
+                                        new SimpleGrantedAuthority("ROLE_default-roles-acme"),
+                                        new SimpleGrantedAuthority("ROLE_offline_access"),
+                                        new SimpleGrantedAuthority("ROLE_orders:read"),
+                                        new SimpleGrantedAuthority("ROLE_uma_authorization"))))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        String tenantRows = html.substring(html.indexOf("Tenant roles"), html.indexOf("Built-in roles"));
+        String builtInRows = html.substring(html.indexOf("Built-in roles"));
+        assertThat(tenantRows)
+                .contains("orders:read")
+                .doesNotContain("default-roles-acme", "offline_access", "uma_authorization");
+        assertThat(builtInRows)
+                .contains("default-roles-acme", "offline_access", "uma_authorization")
+                .doesNotContain("orders:read");
+    }
+
+    @Test
+    @DisplayName("/me shows no built-in row when the token has none")
+    void meHidesTheBuiltInRowWhenThereAreNone() throws Exception {
+        mockMvc.perform(get("/me")
+                        .with(oidcLogin()
+                                .idToken(token -> token.subject("user-42").claim("preferred_username", "alice"))
+                                .authorities(
+                                        new SimpleGrantedAuthority("OIDC_USER"),
+                                        new SimpleGrantedAuthority("ROLE_orders:read"))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Built-in roles"))));
     }
 
     @Test

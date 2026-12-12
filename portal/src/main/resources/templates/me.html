@@ -30,6 +30,14 @@
           <li th:each="role : ${roles}" th:text="${role}" class="badge">orders:read</li>
         </ul>
       </dd>
+
+      <dt th:if="${!#lists.isEmpty(builtInRoles)}">Built-in roles</dt>
+      <dd th:if="${!#lists.isEmpty(builtInRoles)}">
+        <ul class="role-list">
+          <li th:each="role : ${builtInRoles}" th:text="${role}" class="badge badge-muted">offline_access</li>
+        </ul>
+        <p class="hint muted">The identity engine gives these to every user. The portal doesn't use them.</p>
+      </dd>
     </dl>
 
     <div class="actions">
