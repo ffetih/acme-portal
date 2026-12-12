@@ -5,7 +5,7 @@
 
     <groupId>io.tech.siose.acme</groupId>
     <artifactId>acme-portal-parent</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <packaging>pom</packaging>
     <name>acme-portal</name>
     <description>Demo B2B tenant consumer applications for identity-provider</description>
