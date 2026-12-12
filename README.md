@@ -42,7 +42,7 @@ Demo B2B tenant consumer application built against [`identity-provider`](https:/
 4. Open `http://localhost:8083`:
    - Click **Sign in** → you land on `identity-provider`'s unbranded **Acme Corp** login page.
    - Sign in as `alice` (`TempAlicePass1!`) → complete the forced password change → view `/me` to see your identity claims and `orders:read` role (mapped from the validated access token).
-   - Open **Orders** (`/orders`) → `portal` forwards `alice`'s access token to `orders-api` (`:8082`), which validates `iss` + `azp=acme-portal` (ADR-0011) + `ROLE_orders:read` and returns sample Acme orders. Visiting `/admin/users` as `alice` returns `403 Forbidden`.
+   - Open **Orders** (`/orders`) → `portal` forwards `alice`'s access token to `orders-api` (`:8082`), which validates `iss` + `azp=acme-portal` (ADR-0011) + `ROLE_orders:read` and returns sample Acme orders. Visiting `/admin/users` as `alice` returns `403 Forbidden`, on the portal's own page that points to **Who am I** for her current roles.
    - Click **Sign out** → RP-initiated OIDC logout ends the session and returns cleanly to `http://localhost:8083/` (backed by `postLogoutRedirectUris`, added to `identity-provider` in [#96](https://github.com/ffetih/identity-provider/pull/96) after PR 1 surfaced the missing field).
    - Sign in as `admin` (`TempAdminPass1!`) → open **Manage users** (`/admin/users`) to list users, create new users with temporary passwords, and assign/remove roles through the `identity-provider` Tenant API (`acme-management` `client_credentials`).
 

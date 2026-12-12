@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No access — Acme Corp Portal</title>
+  <link rel="stylesheet" th:href="@{/css/portal.css}">
+</head>
+<body>
+  <main class="card">
+    <h1>You don't have access to this page</h1>
+    <p class="subtitle">
+      You are signed in, but your account doesn't have the role
+      <code th:if="${path}" th:text="${path}">/admin/users</code> needs.
+      Ask an Acme administrator to assign it.
+    </p>
+    <p class="muted">
+      <strong>Who am I</strong> shows the roles you have now. A new role takes effect at your next sign-in.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-secondary" th:href="@{/}">Home</a>
+      <a class="btn btn-primary" th:href="@{/me}">Who am I</a>
+    </div>
+  </main>
+</body>
+</html>
