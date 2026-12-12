@@ -86,6 +86,17 @@ h1 {
   font-weight: 600;
 }
 
+.badge-muted {
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+
 .actions {
   margin-top: 20px;
   display: flex;
