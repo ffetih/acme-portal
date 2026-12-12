@@ -2,6 +2,8 @@
 
 Demo B2B tenant consumer application built against [`identity-provider`](https://github.com/ffetih/identity-provider) using **only** its public contracts (OIDC discovery + Tenant Management API).
 
+A screen-by-screen walkthrough, with what each screen shows about the facade: [Example tenant application: acme-portal](https://ffetih.github.io/identity-provider/reference/example-tenant-app.html). Changes: [CHANGELOG.md](CHANGELOG.md).
+
 ## Prerequisites
 
 1. A running `identity-provider`, either of the two:
